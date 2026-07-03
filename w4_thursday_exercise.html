@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Week 4 · Thursday — Modal Verbs in Real Conversations | English Pocket Planner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cream:#F5F0E8;--paper:#EDE8DF;--rule:#D4CCC0;
+    --black:#1A1814;--charcoal:#2D2926;
+    --terra:#C2714F;--terra-light:#D4896A;
+    --warm:#8B7355;--muted:#6B6357;--white:#FDFAF5;
+    --success:#5B9E6B;--error:#C2504F;
+  }
+  body{font-family:'Inter','Helvetica Neue',sans-serif;background:var(--cream);color:var(--black);min-height:100vh}
+
+  .prog-wrap{position:fixed;top:0;left:0;right:0;height:3px;background:var(--rule);z-index:200}
+  .prog-fill{height:100%;background:var(--terra);transition:width .4s ease;width:0%}
+
+  header{background:var(--white);border-bottom:1px solid var(--rule);padding:0 28px;display:flex;align-items:stretch;justify-content:space-between;min-height:52px;position:sticky;top:3px;z-index:100}
+  .wordmark{display:flex;align-items:center;font-family:'Arial Black','Helvetica Neue',Helvetica,sans-serif;font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;border-right:1px solid var(--rule);padding-right:20px;margin-right:20px}
+  .wordmark span{color:var(--terra)}
+  .hd-meta{display:flex;align-items:center;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#B5A48A}
+  .badge{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--terra);font-weight:700;border:1px solid var(--terra);padding:4px 10px;display:flex;align-items:center}
+
+  .hero{background:var(--black);padding:40px 32px 36px;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(194,113,79,.25)}
+  .hero-eyebrow{color:var(--terra-light);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+  .hero h1{color:var(--white);font-size:30px;font-weight:700;line-height:1.15;max-width:520px}
+  .hero p{color:#C9C2B6;font-size:14px;margin-top:10px;max-width:480px;line-height:1.5}
+
+  main{max-width:640px;margin:0 auto;padding:32px 20px 80px}
+  section{margin-bottom:36px}
+  .sec-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+  .ref-card{background:var(--white);border:1px solid var(--rule);border-radius:2px;padding:22px}
+  .ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:520px){.ref-grid{grid-template-columns:1fr}}
+  .ref-group{border-left:3px solid var(--terra);padding-left:14px}
+  .ref-group h4{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--warm);margin-bottom:6px}
+  .ref-group p{font-size:13px;line-height:1.6;color:var(--charcoal)}
+  .ref-group b{color:var(--black)}
+
+  .q-card{background:var(--white);border:1px solid var(--rule);border-radius:2px;padding:22px;margin-bottom:14px}
+  .q-num{font-size:11px;color:var(--terra);font-weight:700;letter-spacing:1px;margin-bottom:8px}
+  .q-text{font-size:15px;line-height:1.6;margin-bottom:16px}
+  .q-text i{color:var(--warm)}
+
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{border:1px solid var(--rule);border-radius:2px;padding:11px 14px;font-size:14px;cursor:pointer;transition:.15s;background:var(--paper)}
+  .opt:hover{border-color:var(--terra-light)}
+  .opt.selected{border-color:var(--terra);background:#F3E6DD}
+  .opt.correct{border-color:var(--success);background:#E4F0E6}
+  .opt.wrong{border-color:var(--error);background:#F3E0DF}
+
+  .blank-input{border:none;border-bottom:2px solid var(--terra);background:transparent;font-family:inherit;font-size:15px;padding:2px 6px;width:150px;text-align:center;color:var(--black)}
+  .blank-input:focus{outline:none;border-bottom-color:var(--terra-light)}
+  .blank-input.correct{border-bottom-color:var(--success);color:var(--success);font-weight:600}
+  .blank-input.wrong{border-bottom-color:var(--error);color:var(--error);font-weight:600}
+
+  .reorder-words{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .word-chip{border:1px solid var(--rule);background:var(--paper);padding:8px 14px;border-radius:2px;font-size:14px;cursor:pointer;user-select:none;transition:.15s}
+  .word-chip:hover{border-color:var(--terra-light)}
+  .word-chip.used{opacity:.35;pointer-events:none}
+  .answer-line{min-height:44px;border:1px dashed var(--rule);border-radius:2px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .answer-line .word-chip{background:#F3E6DD;border-color:var(--terra)}
+
+  .btn{border:none;border-radius:2px;padding:9px 20px;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--terra);color:var(--white)}
+  .btn-primary:hover{background:var(--terra-light)}
+  .btn-ghost{background:none;border:1px solid var(--rule);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--warm)}
+  .btn-row{display:flex;gap:10px;margin-top:16px}
+
+  .feedback{margin-top:12px;font-size:13px;padding:10px 12px;border-radius:2px;display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:#E4F0E6;color:#3D6E4A;border-left:3px solid var(--success)}
+  .feedback.bad{background:#F3E0DF;color:#8A3230;border-left:3px solid var(--error)}
+
+  .score-card{background:var(--black);color:var(--white);border-radius:2px;padding:28px;text-align:center}
+  .score-card .score-num{font-size:48px;font-weight:700;color:var(--terra-light);line-height:1}
+  .score-card .score-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C9C2B6;margin-top:8px}
+  .score-card p{font-size:13px;color:#C9C2B6;margin-top:14px;max-width:400px;margin-left:auto;margin-right:auto;line-height:1.6}
+
+  .sprint-card{background:var(--terra);color:var(--white);border-radius:2px;padding:24px}
+  .sprint-card h3{font-size:16px;margin-bottom:10px}
+  .sprint-card ol{margin-left:18px;font-size:13px;line-height:1.9}
+  .timer-box{background:rgba(0,0,0,.15);border-radius:2px;padding:16px;margin-top:16px;text-align:center}
+  .timer-display{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+  .timer-btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .timer-btns button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:var(--white);padding:6px 16px;border-radius:2px;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+  .timer-btns button:hover{background:rgba(255,255,255,.25)}
+</style>
+</head>
+<body>
+
+<div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+
+<header>
+  <div style="display:flex;align-items:center">
+    <div class="wordmark">Pocket<span>·</span>Planner</div>
+    <div class="hd-meta">Week 4 · Thursday</div>
+  </div>
+  <div class="badge">Modal Verbs</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">Step 2 · Practice</div>
+  <h1>Modal Verbs in Real Conversations</h1>
+  <p>Hoje é dia de juntar tudo: requests, obligation & advice, possibility e deduction — os quatro grupos que você praticou essa semana, agora misturados como acontece numa conversa real.</p>
+</div>
+
+<main>
+
+  <section>
+    <div class="sec-label">Quick Reference</div>
+    <div class="ref-card">
+      <div class="ref-grid">
+        <div class="ref-group">
+          <h4>Requests</h4>
+          <p><b>Can / Could / Would</b> you...? Quanto mais formal a situação, mais educado o modal — <i>Would you mind...?</i> é o mais gentil de todos.</p>
+        </div>
+        <div class="ref-group">
+          <h4>Obligation & Advice</h4>
+          <p><b>Must</b> (regra forte/interna), <b>have to</b> (obrigação externa), <b>should</b> (conselho, não obrigatório).</p>
+        </div>
+        <div class="ref-group">
+          <h4>Possibility</h4>
+          <p><b>May / Might / Could</b> — mesma ideia de "talvez", com might soando ligeiramente mais incerto.</p>
+        </div>
+        <div class="ref-group">
+          <h4>Deduction</h4>
+          <p><b>Must</b> (tenho certeza que é), <b>can't</b> (tenho certeza que não é), <b>might</b> (não tenho certeza).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Exercise 1 · Choose the Right Modal</div>
+
+    <div class="q-card" data-q="1" data-correct="b">
+      <div class="q-num">01</div>
+      <div class="q-text">You're not sure, but the light is on — someone <i>___</i> be home.</div>
+      <div class="opts">
+        <div class="opt" data-val="a">have to</div>
+        <div class="opt" data-val="b">might</div>
+        <div class="opt" data-val="c">would</div>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="q-card" data-q="2" data-correct="a">
+      <div class="q-num">02</div>
+      <div class="q-text"><i>___</i> you pass me the salt, please? (situação informal, jantar em família)</div>
+      <div class="opts">
+        <div class="opt" data-val="a">Could</div>
+        <div class="opt" data-val="b">Must</div>
+        <div class="opt" data-val="c">Should have</div>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="q-card" data-q="3" data-correct="c">
+      <div class="q-num">03</div>
+      <div class="q-text">He's lived in Tokyo for ten years — he <i>___</i> speak Japanese fluently.</div>
+      <div class="opts">
+        <div class="opt" data-val="a">might</div>
+        <div class="opt" data-val="b">should</div>
+        <div class="opt" data-val="c">must</div>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="q-card" data-q="4" data-correct="b">
+      <div class="q-num">04</div>
+      <div class="q-text">This isn't her handwriting — it <i>___</i> be Maria's note.</div>
+      <div class="opts">
+        <div class="opt" data-val="a">must</div>
+        <div class="opt" data-val="b">can't</div>
+        <div class="opt" data-val="c">could</div>
+      </div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkSection(1)">Check Exercise 1</button>
+      <button class="btn btn-ghost" onclick="resetSection(1)">Reset</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Exercise 2 · Fill in the Blank</div>
+
+    <div class="q-card" data-fill="1" data-correct="have to">
+      <div class="q-num">01</div>
+      <div class="q-text">In my company, everyone <input type="text" class="blank-input" data-idx="1"/> wear a badge — it's company policy, not my rule.</div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="q-card" data-fill="2" data-correct="should">
+      <div class="q-num">02</div>
+      <div class="q-text">You <input type="text" class="blank-input" data-idx="2"/> practice speaking every day — it's just good advice, not a rule.</div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="q-card" data-fill="3" data-correct="may">
+      <div class="q-num">03</div>
+      <div class="q-text">"<input type="text" class="blank-input" data-idx="3"/> I use your phone for a second?" — a very polite, slightly formal request.</div>
+      <div class="feedback"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkFill()">Check Exercise 2</button>
+      <button class="btn btn-ghost" onclick="resetFill()">Reset</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Exercise 3 · Reorder the Sentence</div>
+
+    <div class="q-card">
+      <div class="q-num">01 — Deduction</div>
+      <div class="answer-line" id="line1" data-answer="She,must,be,tired,after,that,trip"></div>
+      <div class="reorder-words" id="words1">
+        <span class="word-chip">after</span><span class="word-chip">tired</span><span class="word-chip">She</span><span class="word-chip">must</span><span class="word-chip">that</span><span class="word-chip">trip</span><span class="word-chip">be</span>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">02 — Polite Request</div>
+      <div class="answer-line" id="line2" data-answer="Would,you,mind,closing,the,window"></div>
+      <div class="reorder-words" id="words2">
+        <span class="word-chip">closing</span><span class="word-chip">Would</span><span class="word-chip">window</span><span class="word-chip">mind</span><span class="word-chip">you</span><span class="word-chip">the</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkReorder()">Check Exercise 3</button>
+      <button class="btn btn-ghost" onclick="resetReorder()">Reset</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Your Score</div>
+    <div class="score-card">
+      <div class="score-num" id="scoreNum">0/9</div>
+      <div class="score-label">Correct Answers</div>
+      <p id="scoreMsg">Complete os três exercícios acima e clique em "Check" em cada um para ver sua pontuação final aqui.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Speaking Sprint</div>
+    <div class="sprint-card">
+      <h3>1–2 min · Real Work Situation</h3>
+      <ol>
+        <li>Describe uma obrigação real do seu trabalho — use <i>have to</i> ou <i>must</i>.</li>
+        <li>Dê um conselho para alguém aprendendo inglês — use <i>should</i>.</li>
+        <li>Faça um pedido educado a um colega — use <i>could</i> ou <i>would you mind</i>.</li>
+        <li>Especule sobre algo incerto no seu dia — use <i>might</i> ou <i>could</i>.</li>
+      </ol>
+      <div class="timer-box">
+        <div class="timer-display" id="timerDisplay">01:30</div>
+        <div class="timer-btns">
+          <button onclick="startTimer()">Start</button>
+          <button onclick="resetTimer()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+let scores={ex1:0,ex2:0,ex3:0};
+const total=9;
+
+document.querySelectorAll('.q-card[data-q] .opt').forEach(opt=>{
+  opt.addEventListener('click',()=>{
+    const card=opt.closest('.q-card');
+    card.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+  });
+});
+
+function checkSection(n){
+  let correct=0;
+  document.querySelectorAll('.q-card[data-q]').forEach(card=>{
+    const sel=card.querySelector('.opt.selected');
+    const fb=card.querySelector('.feedback');
+    const right=card.dataset.correct;
+    card.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','wrong'));
+    if(sel){
+      if(sel.dataset.val===right){
+        sel.classList.add('correct');correct++;
+        fb.textContent="✓ Correto!";fb.className="feedback show ok";
+      }else{
+        sel.classList.add('wrong');
+        card.querySelector('.opt[data-val="'+right+'"]').classList.add('correct');
+        fb.textContent="✗ Quase — revise a diferença de uso.";fb.className="feedback show bad";
+      }
+    }else{
+      fb.textContent="Selecione uma opção.";fb.className="feedback show bad";
+    }
+  });
+  scores.ex1=correct;
+  updateScore();
+}
+function resetSection(n){
+  document.querySelectorAll('.q-card[data-q] .opt').forEach(o=>o.classList.remove('selected','correct','wrong'));
+  document.querySelectorAll('.q-card[data-q] .feedback').forEach(f=>f.className="feedback");
+  scores.ex1=0;updateScore();
+}
+
+function checkFill(){
+  let correct=0;
+  document.querySelectorAll('.q-card[data-fill]').forEach(card=>{
+    const input=card.querySelector('.blank-input');
+    const fb=card.querySelector('.feedback');
+    const right=card.dataset.correct.toLowerCase();
+    const val=input.value.trim().toLowerCase();
+    input.classList.remove('correct','wrong');
+    if(val===right){
+      input.classList.add('correct');correct++;
+      fb.textContent="✓ Correto!";fb.className="feedback show ok";
+    }else{
+      input.classList.add('wrong');
+      fb.textContent="✗ Resposta certa: "+card.dataset.correct;fb.className="feedback show bad";
+    }
+  });
+  scores.ex2=correct;updateScore();
+}
+function resetFill(){
+  document.querySelectorAll('.blank-input').forEach(i=>{i.value='';i.classList.remove('correct','wrong')});
+  document.querySelectorAll('.q-card[data-fill] .feedback').forEach(f=>f.className="feedback");
+  scores.ex2=0;updateScore();
+}
+
+[1,2].forEach(n=>{
+  document.querySelectorAll('#words'+n+' .word-chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      if(chip.classList.contains('used'))return;
+      chip.classList.add('used');
+      const clone=chip.cloneNode(true);
+      clone.classList.remove('used');
+      clone.addEventListener('click',()=>{
+        clone.remove();chip.classList.remove('used');
+      });
+      document.getElementById('line'+n).appendChild(clone);
+    });
+  });
+});
+function checkReorder(){
+  let correct=0;
+  [1,2].forEach(n=>{
+    const line=document.getElementById('line'+n);
+    const answer=line.dataset.answer.split(',');
+    const given=[...line.querySelectorAll('.word-chip')].map(c=>c.textContent);
+    if(JSON.stringify(answer)===JSON.stringify(given)){
+      line.style.borderColor='var(--success)';correct++;
+    }else{
+      line.style.borderColor='var(--error)';
+    }
+  });
+  scores.ex3=correct;updateScore();
+}
+function resetReorder(){
+  [1,2].forEach(n=>{
+    const line=document.getElementById('line'+n);
+    line.innerHTML='';line.style.borderColor='var(--rule)';
+    document.querySelectorAll('#words'+n+' .word-chip').forEach(c=>c.classList.remove('used'));
+  });
+  scores.ex3=0;updateScore();
+}
+
+function updateScore(){
+  const s=scores.ex1+scores.ex2+scores.ex3;
+  document.getElementById('scoreNum').textContent=s+'/'+total;
+  const msg=document.getElementById('scoreMsg');
+  const fill=document.getElementById('progFill');
+  fill.style.width=Math.round((s/total)*100)+'%';
+  if(s===total) msg.textContent="Perfeito! Os quatro grupos de modal verbs estão consolidados. Hora do Speaking Sprint.";
+  else if(s>=total*0.6) msg.textContent="Bom domínio! Revise as que errou antes de seguir para o Speaking Sprint.";
+  else msg.textContent="Vale revisar o Quick Reference acima antes de tentar de novo.";
+}
+
+let timerSeconds=90,timerInterval=null;
+function updateTimerDisplay(){
+  const m=String(Math.floor(timerSeconds/60)).padStart(2,'0');
+  const s=String(timerSeconds%60).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent=m+':'+s;
+}
+function startTimer(){
+  if(timerInterval)return;
+  timerInterval=setInterval(()=>{
+    if(timerSeconds>0){timerSeconds--;updateTimerDisplay();}
+    else{clearInterval(timerInterval);timerInterval=null;}
+  },1000);
+}
+function resetTimer(){
+  clearInterval(timerInterval);timerInterval=null;
+  timerSeconds=90;updateTimerDisplay();
+}
+</script>
+
+</body>
+</html>
